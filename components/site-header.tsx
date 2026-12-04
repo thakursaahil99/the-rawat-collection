@@ -16,6 +16,8 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 const NAV = [
   { href: "/shop/new", label: "New" },
   { href: "/shop", label: "Shop", mega: true },
+  { href: "/spotlight", label: "Spotlight" },
+  { href: "/runway", label: "Runway" },
   { href: "/shop/bestsellers", label: "Bestsellers" },
   { href: "/shop/sale", label: "Sale", accent: true },
 ];

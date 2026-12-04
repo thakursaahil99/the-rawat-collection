@@ -35,6 +35,8 @@ export const metadata: Metadata = {
     template: "%s · The Rawat Collection",
   },
   description: "Tees, hoodies, knitwear, jackets and coats in natural fibres. Free delivery over ₹2,999.",
+  authors: [{ name: "Sahil Thakur" }],
+  creator: "Sahil Thakur",
   openGraph: {
     type: "website",
     siteName: "The Rawat Collection",

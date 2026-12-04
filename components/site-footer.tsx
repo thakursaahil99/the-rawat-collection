@@ -42,7 +42,10 @@ export async function SiteFooter() {
         {site.short}
       </Reveal>
       <div className="border-t border-background/15">
-        <p className="mx-auto max-w-7xl px-4 py-6 text-xs text-background/50 sm:px-6">
+        <p className="mx-auto max-w-7xl px-4 pt-6 text-sm text-background/80 sm:px-6">
+          Designed &amp; built by <span className="font-display text-base font-extrabold tracking-wide text-background uppercase italic">{site.creator}</span>
+        </p>
+        <p className="mx-auto max-w-7xl px-4 pt-2 pb-6 text-xs text-background/50 sm:px-6">
           © {site.name}. All rights reserved. Demo store: no real orders or payments. Photos from{" "}
           <a href="https://unsplash.com" className="underline underline-offset-2 hover:text-background">Unsplash</a> and{" "}
           <a href="https://www.pexels.com" className="underline underline-offset-2 hover:text-background">Pexels</a>.

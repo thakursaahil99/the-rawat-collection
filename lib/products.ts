@@ -4,6 +4,8 @@ export const site = {
   name: "The Rawat Collection",
   short: "RAWAT",
   tagline: "Everyday clothes, made to last.",
+  /** Who designed and built the site. Shown in the footer, on Spotlight and Runway, and in the page metadata. */
+  creator: "Sahil Thakur",
   freeShippingOver: 2999,
   shippingFee: 149,
 };
