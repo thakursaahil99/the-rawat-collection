@@ -3,13 +3,13 @@
 import * as React from "react";
 import Link from "next/link";
 import { Heart, Plus } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
 
 import { ProductImage } from "@/components/product-image";
 import { Tilt } from "@/components/tilt";
-import { isSoldOut, stockLeft } from "@/lib/catalog";
+import { isSoldOut } from "@/lib/catalog";
 import { formatPrice, type Product } from "@/lib/products";
-import { addToCart, flyToCart, setCartOpen, toggleWishlist, useWishlist } from "@/lib/store";
+import { setQuickView, toggleWishlist, useWishlist } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
 const BADGE: Record<NonNullable<Product["badge"]>, string> = {
@@ -20,28 +20,19 @@ const BADGE: Record<NonNullable<Product["badge"]>, string> = {
 
 export function ProductCard({ product, priority = false }: { product: Product; priority?: boolean }) {
   const [colorIndex, setColorIndex] = React.useState(0);
-  const [picking, setPicking] = React.useState(false);
   const wishlist = useWishlist();
   const saved = wishlist.includes(product.slug);
-  const imageRef = React.useRef<HTMLDivElement>(null);
   const color = product.colors[colorIndex] ?? product.colors[0];
   const href = `/product/${product.slug}`;
   const soldOut = isSoldOut(product);
 
-  const quickAdd = (size: string) => {
-    if (!color) return;
-    flyToCart(imageRef.current);
-    addToCart(product.slug, color.name, size);
-    setPicking(false);
-    window.setTimeout(() => setCartOpen(true), 250);
-  };
 
   return (
-    <article className="group/card relative" onPointerLeave={() => setPicking(false)}>
+    <article className="group/card relative">
       <Tilt max={8} className="overflow-hidden bg-[#eceeef]">
         <Link href={href} aria-label={product.name} className="block px-7 pt-8 pb-6 transition-colors duration-500 group-hover/card:bg-[#e4e6e8]">
           <span aria-hidden="true" className="absolute inset-x-4 top-8 h-1.5 rounded-full bg-linear-to-b from-zinc-300 via-zinc-400 to-zinc-600" />
-          <div ref={imageRef}>
+          <div>
             <ProductImage
               product={product}
               color={color}
@@ -71,49 +62,16 @@ export function ProductCard({ product, priority = false }: { product: Product; p
             <Heart className={cn("size-4", saved && "fill-[#d4341f] text-[#d4341f]")} />
           </motion.span>
         </motion.button>
-        {!soldOut && <div className="absolute inset-x-0 bottom-0 z-20 translate-y-full transition-transform duration-300 group-hover/card:translate-y-0 group-focus-within/card:translate-y-0">
-          <AnimatePresence initial={false} mode="wait">
-            {picking ? (
-              <motion.div
-                key="sizes"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
-                className="flex flex-wrap gap-1 bg-background p-2"
-                role="group"
-                aria-label="Choose a size"
-              >
-                {product.sizes.map((size, i) => (
-                  <motion.button
-                    key={size}
-                    type="button"
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: i * 0.03 }}
-                    disabled={stockLeft(product, size) <= 0}
-                    onClick={() => quickAdd(size)}
-                    className="h-8 min-w-9 flex-1 border border-border px-1 text-xs font-semibold transition-colors hover:border-foreground hover:bg-foreground hover:text-background disabled:pointer-events-none disabled:text-muted-foreground disabled:line-through"
-                  >
-                    {size}
-                  </motion.button>
-                ))}
-              </motion.div>
-            ) : (
-              <motion.button
-                key="add"
-                type="button"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                onClick={() => setPicking(true)}
-                className="flex h-11 w-full items-center justify-center gap-2 bg-foreground text-xs font-bold tracking-widest text-background uppercase"
-              >
-                <Plus className="size-4" aria-hidden="true" />
-                Quick add
-              </motion.button>
-            )}
-          </AnimatePresence>
-        </div>}
+        {!soldOut && (
+          <button
+            type="button"
+            onClick={() => setQuickView({ slug: product.slug, color: color?.name })}
+            className="absolute inset-x-0 bottom-0 z-20 flex h-11 translate-y-full items-center justify-center gap-2 bg-[#111]/85 text-xs font-bold tracking-widest text-white uppercase backdrop-blur-sm transition-transform duration-300 group-hover/card:translate-y-0 group-focus-within/card:translate-y-0 hover:bg-[#111] max-md:translate-y-0 max-md:h-9 max-md:text-[10px]"
+          >
+            <Plus className="size-4 md:hidden" aria-hidden="true" />
+            Add to cart
+          </button>
+        )}
       </Tilt>
       <div className="mt-3 flex flex-col gap-1">
         {product.colors.length > 1 && (

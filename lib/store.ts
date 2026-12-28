@@ -58,7 +58,7 @@ const isOrder = (value: unknown): value is StoredOrder | null => value === null 
 const cartStore = createStore<CartLine[]>([], "trc-cart", isArray);
 const wishlistStore = createStore<string[]>([], "trc-wishlist", isArray);
 const orderStore = createStore<StoredOrder | null>(null, "trc-last-order-v2", isOrder);
-const uiStore = createStore({ cartOpen: false, searchOpen: false, bump: 0 });
+const uiStore = createStore<{ cartOpen: boolean; searchOpen: boolean; bump: number; quickView: { slug: string; color?: string } | null }>({ cartOpen: false, searchOpen: false, bump: 0, quickView: null });
 const promoStore = createStore<string>("", "trc-promo", (value): value is string => typeof value === "string");
 const recentStore = createStore<string[]>([], "trc-recent", isArray);
 
@@ -71,7 +71,9 @@ export const useRecent = () => useStore(recentStore);
 
 export const setPromo = (code: string) => promoStore.set(code.trim().toUpperCase());
 export const addRecent = (slug: string) => recentStore.set([slug, ...recentStore.get().filter((item) => item !== slug)].slice(0, 8));
-export const setCartOpen = (cartOpen: boolean) => uiStore.set({ ...uiStore.get(), cartOpen });
+export const setCartOpen = (cartOpen: boolean) => uiStore.set({ ...uiStore.get(), cartOpen, ...(cartOpen ? { quickView: null } : {}) });
+/** Opens the "Select options" drawer for a product, optionally on a colourway. */
+export const setQuickView = (quickView: { slug: string; color?: string } | null) => uiStore.set({ ...uiStore.get(), quickView });
 export const setSearchOpen = (searchOpen: boolean) => uiStore.set({ ...uiStore.get(), searchOpen });
 
 export function addToCart(slug: string, color: string, size: string, qty = 1) {

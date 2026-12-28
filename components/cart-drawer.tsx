@@ -1,11 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { Archivo_Narrow } from "next/font/google";
 import Link from "next/link";
 import { BadgeCheck, BadgePercent, Banknote, Check, ChevronDown, ChevronRight, Gift, Lock, Minus, Plus, QrCode, ReceiptIndianRupee, ShoppingBag, Smartphone, Tag, Trash2, Truck, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 
+import { narrow } from "@/components/narrow-font";
 import { ProductImage } from "@/components/product-image";
 import { useCatalog } from "@/components/catalog-provider";
 import { findProduct, findPromo, isSoldOut, stockLeft } from "@/lib/catalog";
@@ -77,7 +77,6 @@ export function CartLineItem({ line, compact = false }: { line: CartLine; compac
   );
 }
 
-const narrow = Archivo_Narrow({ subsets: ["latin"], weight: ["400", "500", "600", "700"], display: "swap" });
 
 type Milestone = { at: number; reward: string; message: string; reached: boolean; icon: "ship" | "promo"; code?: string; percent?: number };
 

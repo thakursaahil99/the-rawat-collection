@@ -4,6 +4,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { Barlow_Condensed, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { CartDrawer } from "@/components/cart-drawer";
+import { QuickAddDrawer } from "@/components/quick-add-drawer";
 import { CatalogProvider } from "@/components/catalog-provider";
 import { BackToTop, Intro } from "@/components/flourish";
 import { HideOnAdmin } from "@/components/hide-on-admin";
@@ -72,6 +73,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             <HideOnAdmin>
               <SiteFooter />
               <CartDrawer />
+              <QuickAddDrawer />
               <SearchOverlay />
               <BackToTop />
               <Analytics />

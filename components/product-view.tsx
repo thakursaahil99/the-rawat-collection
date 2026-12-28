@@ -53,7 +53,7 @@ const SIZE_CHART = [
   ["XXL", "111–116", "96–101"],
 ];
 
-function SizeGuide({ onClose }: { onClose: () => void }) {
+export function SizeGuide({ onClose }: { onClose: () => void }) {
   React.useEffect(() => {
     const onKey = (event: KeyboardEvent) => event.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
