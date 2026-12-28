@@ -272,7 +272,7 @@ function SpotlightStage({
     addToCart(product.slug, color.name, size);
     setAdded(true);
     window.setTimeout(() => setAdded(false), 1800);
-    window.setTimeout(() => setCartOpen(true), 800);
+    window.setTimeout(() => setCartOpen(true), 250);
   };
 
   const turn = (dir: 1 | -1) => go(idxRef.current + dir, dir);

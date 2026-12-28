@@ -138,7 +138,7 @@ export function ProductView({ product }: { product: Product }) {
     addToCart(product.slug, color.name, size, qty);
     setAdded(true);
     window.setTimeout(() => setAdded(false), 2000);
-    window.setTimeout(() => setCartOpen(true), 800);
+    window.setTimeout(() => setCartOpen(true), 250);
   };
 
   return (

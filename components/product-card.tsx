@@ -33,7 +33,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
     flyToCart(imageRef.current);
     addToCart(product.slug, color.name, size);
     setPicking(false);
-    window.setTimeout(() => setCartOpen(true), 700);
+    window.setTimeout(() => setCartOpen(true), 250);
   };
 
   return (
