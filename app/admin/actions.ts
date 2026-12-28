@@ -261,11 +261,12 @@ export async function saveSettings(_: FormState, form: FormData): Promise<FormSt
       .map((line) => line.trim())
       .filter(Boolean);
   const promoCodes = lines("promoCodes").map((line) => {
-    const [code = "", percent = ""] = line.split(/[=:,\s]+/);
-    return { code: code.toUpperCase(), percent: Number(percent) };
+    const [code = "", percent = "", ...rest] = line.split(/[=:,@>\s]+/).filter(Boolean);
+    const min = rest.map(Number).find((value) => Number.isFinite(value));
+    return { code: code.toUpperCase(), percent: Number(percent), ...(min ? { minSubtotal: Math.round(min) } : {}), bad: rest.length > 0 && min === undefined };
   });
-  if (promoCodes.some((item) => !/^[A-Z0-9]{3,20}$/.test(item.code) || !(item.percent > 0 && item.percent <= 90))) {
-    return { error: "Promo codes must look like CODE=10 (3–20 letters or digits, 1–90%)." };
+  if (promoCodes.some((item) => item.bad || !/^[A-Z0-9]{3,20}$/.test(item.code) || !(item.percent > 0 && item.percent <= 90) || (item.minSubtotal ?? 0) < 0)) {
+    return { error: "Promo codes must look like CODE=10, or CODE=15 min 4999 (3–20 letters or digits, 1–90%)." };
   }
   const freeShippingOver = Math.round(Number(form.get("freeShippingOver")));
   const shippingFee = Math.round(Number(form.get("shippingFee")));
@@ -283,7 +284,7 @@ export async function saveSettings(_: FormState, form: FormData): Promise<FormSt
       promos: lines("promos").slice(0, 6),
       freeShippingOver,
       shippingFee,
-      promoCodes,
+      promoCodes: promoCodes.map(({ bad: _bad, ...item }) => item),
       heroEyebrow: String(form.get("heroEyebrow") ?? "").trim(),
       heroTitle: String(form.get("heroTitle") ?? "").trim() || "Made to move.",
       heroText: String(form.get("heroText") ?? "").trim(),

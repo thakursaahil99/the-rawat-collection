@@ -37,8 +37,8 @@ export function SettingsForm({ settings, products }: { settings: Settings; produ
             <input name="shippingFee" type="number" min={0} defaultValue={settings.shippingFee} className={inputClass} />
           </Field>
         </div>
-        <Field label="Promo codes" hint="One per line as CODE=percent, for example RAWAT10=10.">
-          <textarea name="promoCodes" rows={4} defaultValue={settings.promoCodes.map((item) => `${item.code}=${item.percent}`).join("\n")} className={area} />
+        <Field label="Promo codes" hint="One per line as CODE=percent, for example RAWAT10=10. Add a minimum bag value with “min”, for example RAWAT15=15 min 4999; the mini cart shows these as milestones.">
+          <textarea name="promoCodes" rows={4} defaultValue={settings.promoCodes.map((item) => `${item.code}=${item.percent}${item.minSubtotal ? ` min ${item.minSubtotal}` : ""}`).join("\n")} className={area} />
         </Field>
       </fieldset>
 

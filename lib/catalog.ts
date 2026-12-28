@@ -34,9 +34,12 @@ export function railItems(catalog: Catalog): RailGarment[] {
     .map((product) => ({ id: product.slug, name: product.name, image: product.image, tag: formatPrice(product.price), description: product.description, details: product.details }));
 }
 
-export function promoRate(catalog: Catalog, code?: string) {
-  const match = catalog.settings.promoCodes.find((item) => item.code === code?.trim().toUpperCase());
-  return match ? match.percent / 100 : 0;
+export const findPromo = (catalog: Catalog, code?: string) => catalog.settings.promoCodes.find((item) => item.code === code?.trim().toUpperCase());
+
+/** The share taken off by `code`; 0 when it doesn't exist or `subtotal` is below its minimum. */
+export function promoRate(catalog: Catalog, code?: string, subtotal = Infinity) {
+  const match = findPromo(catalog, code);
+  return match && subtotal >= (match.minSubtotal ?? 0) ? match.percent / 100 : 0;
 }
 
 type Stocked = { sizes: string[]; stock?: Record<string, number> };

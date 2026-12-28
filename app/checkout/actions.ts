@@ -46,7 +46,7 @@ export async function placeOrder(input: CheckoutInput): Promise<{ order: StoredO
     }
     const subtotal = lines.reduce((sum, line) => sum + line.price * line.qty, 0);
     const promo = store.settings.promoCodes.find((item) => item.code === input.promo?.trim().toUpperCase());
-    const discount = promo ? Math.round((subtotal * promo.percent) / 100) : 0;
+    const discount = promo && subtotal >= (promo.minSubtotal ?? 0) ? Math.round((subtotal * promo.percent) / 100) : 0;
     const shipping = subtotal - discount >= store.settings.freeShippingOver ? 0 : store.settings.shippingFee;
     const order: StoredOrder = {
       id: `TRC-${Date.now().toString(36).toUpperCase().slice(-6)}`,
@@ -57,7 +57,7 @@ export async function placeOrder(input: CheckoutInput): Promise<{ order: StoredO
       discount,
       shipping,
       total: subtotal - discount + shipping,
-      promo: promo?.code,
+      promo: discount ? promo?.code : undefined,
       payment: input.payment,
       customer,
       paymentStatus: "Unpaid",

@@ -44,7 +44,8 @@ export type Settings = {
   promos: string[];
   freeShippingOver: number;
   shippingFee: number;
-  promoCodes: { code: string; percent: number }[];
+  /** `minSubtotal` is the bag value (before discount) needed to use the code. */
+  promoCodes: { code: string; percent: number; minSubtotal?: number }[];
   heroEyebrow: string;
   heroTitle: string;
   heroText: string;
@@ -75,7 +76,8 @@ function seed(): Store {
       shippingFee: site.shippingFee,
       promoCodes: [
         { code: "RAWAT10", percent: 10 },
-        { code: "WELCOME15", percent: 15 },
+        { code: "RAWAT15", percent: 15, minSubtotal: 4999 },
+        { code: "RAWAT20", percent: 20, minSubtotal: 9999 },
       ],
       heroEyebrow: "Autumn edit · Out now",
       heroTitle: "Made to move.",

@@ -89,6 +89,20 @@ export function setQty(key: string, qty: number) {
 
 export const removeLine = (key: string) => setQty(key, 0);
 
+/** Moves a bag line to another size, merging it into a line that already has that size. */
+export function changeSize(key: string, size: string) {
+  const lines = cartStore.get();
+  const line = lines.find((item) => item.key === key);
+  if (!line || line.size === size) return;
+  const nextKey = `${line.slug}|${line.color}|${size}`;
+  const existing = lines.find((item) => item.key === nextKey);
+  cartStore.set(
+    existing
+      ? lines.filter((item) => item.key !== key).map((item) => (item.key === nextKey ? { ...item, qty: Math.min(10, item.qty + line.qty) } : item))
+      : lines.map((item) => (item.key === key ? { ...item, key: nextKey, size } : item)),
+  );
+}
+
 export function toggleWishlist(slug: string) {
   const list = wishlistStore.get();
   wishlistStore.set(list.includes(slug) ? list.filter((item) => item !== slug) : [...list, slug]);
@@ -97,7 +111,7 @@ export function toggleWishlist(slug: string) {
 /** Bag totals with the catalogue's prices, delivery rules and promo codes. Lines for removed products count as 0. */
 export function cartTotals(lines: CartLine[], catalog: Catalog, promo?: string) {
   const subtotal = lines.reduce((sum, line) => sum + (findProduct(catalog, line.slug)?.price ?? 0) * line.qty, 0);
-  const discount = Math.round(subtotal * promoRate(catalog, promo));
+  const discount = Math.round(subtotal * promoRate(catalog, promo, subtotal));
   const { freeShippingOver, shippingFee } = catalog.settings;
   const shipping = subtotal === 0 || subtotal - discount >= freeShippingOver ? 0 : shippingFee;
   const count = lines.reduce((sum, line) => sum + line.qty, 0);

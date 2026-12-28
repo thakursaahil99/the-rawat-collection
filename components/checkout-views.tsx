@@ -11,7 +11,7 @@ import { ProductCard } from "@/components/product-card";
 import { ProductImage } from "@/components/product-image";
 import { placeOrder } from "@/app/checkout/actions";
 import { useCatalog } from "@/components/catalog-provider";
-import { findProduct, promoRate } from "@/lib/catalog";
+import { findProduct, findPromo, promoRate } from "@/lib/catalog";
 import { formatPrice } from "@/lib/products";
 import { cartTotals, completeOrder, setPromo, useCart, useLastOrder, usePromo, useWishlist } from "@/lib/store";
 import { ctaClass, ctaOutlineClass, EASE } from "@/lib/ui";
@@ -40,19 +40,21 @@ function Empty({ icon, title, text }: { icon: React.ReactNode; title: string; te
   );
 }
 
-function PromoField() {
+function PromoField({ subtotal }: { subtotal: number }) {
   const catalog = useCatalog();
   const promo = usePromo();
   const [code, setCode] = React.useState(promo);
   const [error, setError] = React.useState(false);
-  const valid = promoRate(catalog, promo) > 0;
+  const valid = promoRate(catalog, promo, subtotal) > 0;
+  const applied = findPromo(catalog, promo);
+  const short = applied && !valid ? (applied.minSubtotal ?? 0) - subtotal : 0;
   return (
     <form
       className="space-y-2"
       onSubmit={(event) => {
         event.preventDefault();
         const next = code.trim().toUpperCase();
-        const known = promoRate(catalog, next) > 0;
+        const known = Boolean(findPromo(catalog, next));
         setError(Boolean(next) && !known);
         setPromo(known ? next : "");
       }}
@@ -66,6 +68,7 @@ function PromoField() {
       </div>
       <AnimatePresence mode="wait">
         {valid && <motion.p key="ok" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className="text-xs font-semibold text-emerald-700">{promo} applied: {Math.round(promoRate(catalog, promo) * 100)}% off</motion.p>}
+        {short > 0 && <motion.p key="short" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className="text-xs font-semibold text-amber-800">Add {formatPrice(short)} more to use {promo}.</motion.p>}
         {error && <motion.p key="bad" initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} className="text-xs font-semibold text-[#d4341f]">That code doesn&apos;t exist.</motion.p>}
       </AnimatePresence>
     </form>
@@ -107,7 +110,7 @@ export function BagView() {
           <motion.aside initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2, ease: EASE, duration: 0.6 }} className="h-fit space-y-6 bg-[#f3f4f5] p-6 lg:sticky lg:top-28">
             <p className="font-display text-xl font-extrabold uppercase italic">Order summary</p>
             <FreeShippingMeter subtotal={totals.subtotal - totals.discount} />
-            <PromoField />
+            <PromoField subtotal={totals.subtotal} />
             <Totals {...totals} />
             <Link href="/checkout" className={cn(ctaClass, "w-full")}>Checkout →</Link>
           </motion.aside>
@@ -260,7 +263,7 @@ export function CheckoutView() {
         </motion.aside>
       </form>
       <div className="mt-10 max-w-sm">
-        <PromoField />
+        <PromoField subtotal={totals.subtotal} />
       </div>
     </main>
   );

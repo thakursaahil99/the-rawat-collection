@@ -215,7 +215,7 @@ export default async function Home() {
       <section className="bg-[#eceeef]">
         <Reveal className="mx-auto flex max-w-7xl flex-col items-center px-4 py-20 text-center sm:px-6">
           <h2 className="font-display text-5xl font-extrabold tracking-tight uppercase italic">Join the club</h2>
-          <p className="mt-2 mb-6 text-muted-foreground">First look at new drops and 15% off your first order with WELCOME15.</p>
+          <p className="mt-2 mb-6 text-muted-foreground">First look at new drops and 10% off your first order with RAWAT10.</p>
           <NewsletterForm />
         </Reveal>
       </section>
