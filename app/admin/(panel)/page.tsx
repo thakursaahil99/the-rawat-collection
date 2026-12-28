@@ -35,7 +35,9 @@ async function DashboardContent() {
 
   return (
     <div className="space-y-8">
-      <PageHeader title="Dashboard" text="How the shop is doing at a glance." />
+      <PageHeader title="Dashboard" text="How the shop is doing at a glance.">
+        <Link href="/admin/analytics" className="inline-flex h-10 items-center justify-center gap-2 bg-foreground px-4 text-xs font-bold tracking-widest text-background uppercase transition-opacity hover:opacity-85">Full analytics →</Link>
+      </PageHeader>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Revenue" value={formatPrice(revenue)} hint="All orders except cancelled" />
         <StatCard label="Orders" value={String(store.orders.length)} hint={`${pending} waiting to be confirmed`} />

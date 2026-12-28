@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 
 import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth";
+import { buildReport, parseRange, sampleOrders } from "@/lib/analytics";
 import { readStore } from "@/lib/db";
 
 /** Quotes a value for CSV, and stops spreadsheet apps from running it as a formula. */
@@ -48,6 +49,42 @@ export async function GET(request: Request) {
       ]);
     }
     return download(csv(rows), `products-${stamp}.csv`, "text/csv; charset=utf-8");
+  }
+
+  if (type === "analytics") {
+    const params = new URL(request.url).searchParams;
+    const range = parseRange(params.get("range"));
+    const now = new Date();
+    const orders = params.get("demo") === "1" ? sampleOrders(store.products, store.settings, now) : store.orders;
+    const report = buildReport({ orders, products: store.products, categories: store.categories, settings: store.settings, range, now });
+    const k = report.kpis;
+    const rows: unknown[][] = [
+      ["Sales report", range, params.get("demo") === "1" ? "SAMPLE DATA" : ""],
+      [],
+      ["Measure", "This period", "Previous period"],
+      ["Revenue", k.revenue.value, k.revenue.previous ?? ""],
+      ["Orders", k.orders.value, k.orders.previous ?? ""],
+      ["Avg order value", Math.round(k.aov.value), k.aov.previous === null ? "" : Math.round(k.aov.previous)],
+      ["Units sold", k.units.value, k.units.previous ?? ""],
+      ["Customers", k.customers.value, k.customers.previous ?? ""],
+      ["Cancel rate %", (k.cancelRate.value * 100).toFixed(1), k.cancelRate.previous === null ? "" : (k.cancelRate.previous * 100).toFixed(1)],
+      ["Discounts", report.discount],
+      ["Delivery charged", report.shipping],
+      ["GST included (est.)", Math.round(report.gst)],
+      [],
+      [report.bucket === "day" ? "Day" : "Month", "Orders", "Revenue"],
+      ...report.series.map((point) => [point.key, point.orders, point.revenue]),
+      [],
+      ["Product", "Units", "Revenue"],
+      ...report.products.map((row) => [row.name, row.units, row.revenue]),
+      [],
+      ["Category", "Revenue"],
+      ...report.categories.map((row) => [row.label, row.value]),
+      [],
+      ["City", "Revenue"],
+      ...report.cities.map((row) => [row.label, row.value]),
+    ];
+    return download(csv(rows), `sales-report-${range}-${stamp}.csv`, "text/csv; charset=utf-8");
   }
 
   if (type === "backup") {
